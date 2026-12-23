@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAMACS INTERIOR DESIGN</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#f5f1e9;color:#222}
+header{background:#171511;color:white;padding:25px;text-align:center}
+header h1{color:#c6a66a;font-family:Georgia}
+nav{background:#29251e;padding:15px;text-align:center}
+nav a{color:white;margin:10px;text-decoration:none}
+.hero{text-align:center;padding:100px 20px;background:linear-gradient(#0007,#0007),url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200') center/cover;color:white}
+.hero h2{font-size:42px}
+section{padding:45px 20px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:white;padding:15px}
+.card img{width:100%;height:190px;object-fit:cover}
+button,.btn{background:#c6a66a;padding:13px 20px;border:0;color:#171511;text-decoration:none;cursor:pointer}
+footer{background:#171511;color:white;padding:25px;text-align:center}
+#admin{display:none;background:white;padding:25px;max-width:600px;margin:20px auto}
+input,textarea{width:95%;padding:12px;margin:8px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>DAMACS INTERIOR DESIGN</h1>
+<p>Luxury • Creativity • Excellence</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#services">Services</a>
+<a href="#about">About</a>
+<a href="#contact">Contact</a>
+<button onclick="showAdmin()">Admin</button>
+</nav>
+
+<div class="hero" id="home">
+<h2>Transforming Spaces</h2>
+<p>Creating Elegance, Comfort and Beauty.</p>
+<a class="btn" href="https://wa.me/254799795835">CONTACT US</a>
+</div>
+
+<section id="services">
+<h2>OUR SERVICES</h2>
+<div class="grid" id="servicesList"></div>
+</section>
+
+<section id="about">
+<h2>ABOUT DAMACS</h2>
+<p>We create beautiful, stylish and functional
+interior spaces that reflect your personality.</p>
+</section>
+
+<section id="contact">
+<h2>CONTACT US</h2>
+<p>WhatsApp: 0799795835</p>
+<a class="btn" href="https://wa.me/254799795835">
+CHAT ON WHATSAPP
+</a>
+</section>
+
+<div id="admin">
+<h2>ADMIN DASHBOARD</h2>
+<p>Default password: Damacs@2026</p>
+<input id="password" type="password" placeholder="Admin password">
+<button onclick="login()">Login</button>
+
+<div id="controls" style="display:none">
+<h3>Add or Update a Service</h3>
+<input id="name" placeholder="Service name">
+<input id="price" placeholder="Price">
+<textarea id="description" placeholder="Description"></textarea>
+<input id="photo" type="file" accept="image/*">
+<button onclick="addService()">SAVE SERVICE</button>
+<h3>Manage Services</h3>
+<div id="manage"></div>
+</div>
+</div>
+
+<footer>
+© 2026 DAMACS INTERIOR DESIGN
+</footer>
+
+<script>
+const ADMIN_PASSWORD="Damacs@2026";
+
+let services=[
+{name:"Living Room Design",price:"Request a quote",description:"Beautiful modern living rooms.",image:"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800"},
+{name:"Bedroom Design",price:"Request a quote",description:"Elegant and comfortable bedrooms.",image:"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800"},
+{name:"Kitchen Design",price:"Request a quote",description:"Modern stylish kitchens.",image:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800"},
+{name:"Office Design",price:"Request a quote",description:"Professional workspaces.",image:"https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=800"},
+{name:"Bathroom Design",price:"Request a quote",description:"Beautiful modern bathrooms.",image:"https://images.unsplash.com/photo-1620626011761-996317b8d101?w=800"},
+{name:"Ceiling and Lighting",price:"Request a quote",description:"Beautiful ceilings and lighting.",image:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800"},
+{name:"Curtains and Decoration",price:"Request a quote",description:"Elegant curtains and decoration.",image:"https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800"}
+];
+
+function render(){
+document.getElementById("servicesList").innerHTML=services.map((s,i)=>`
+<div class="card">
+<img src="${s.image}">
+<h3>${s.name}</h3>
+<p>${s.description}</p>
+<h3>${s.price}</h3>
+<a class="btn" href="https://wa.me/254799795835">Enquire</a>
+</div>`).join("");
+
+document.getElementById("manage").innerHTML=services.map((s,i)=>`
+<p>${s.name} - ${s.price}
+<button onclick="editService(${i})">Edit</button>
+<button onclick="deleteService(${i})">Delete</button>
+</p>`).join("");
+}
+
+function showAdmin(){
+document.getElementById("admin").style.display="block";
+}
+
+function login(){
+if(document.getElementById("password").value===ADMIN_PASSWORD){
+document.getElementById("controls").style.display="block";
+}else{
+alert("Wrong password");
+}
+}
+
+function addService(){
+let name=document.getElementById("name").value;
+let price=document.getElementById("price").value;
+let description=document.getElementById("description").value;
+let file=document.getElementById("photo").files[0];
+
+if(!name||!price){alert("Enter service and price");return;}
+
+function save(image){
+services.push({name,price,description,image:image||"https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=800"});
+localStorage.setItem("damacs_services",JSON.stringify(services));
+render();
+}
+
+if(file){
+let reader=new FileReader();
+reader.onload=()=>save(reader.result);
+reader.readAsDataURL(file);
+}else{save(null);}
+}
+
+function editService(i){
+let s=services[i];
+document.getElementById("name").value=s.name;
+document.getElementById("price").value=s.price;
+document.getElementById("description").value=s.description;
+services.splice(i,1);
+render();
+}
+
+function deleteService(i){
+if(confirm("Delete this service?")){
+services.splice(i,1);
+localStorage.setItem("damacs_services",JSON.stringify(services));
+render();
+}
+}
+
+let saved=localStorage.getItem("damacs_services");
+if(saved)services=JSON.parse(saved);
+render();
+</script>
+
+</body>
+</html>
